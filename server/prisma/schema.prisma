@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Lead {
+  id                          Int       @id @default(autoincrement())
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+  
+  name                        String?
+  email                       String?
+  countryCode                 String?
+  mobileWithoutCountryCode    String?
+  leadOwner                   String?
+  crmStatus                   String?
+  crmNote                     String?
+  dataSource                  String?
+  possessionTime              String?
+  description                 String?
+  
+  // Many-to-One
+  companyId                   Int?
+  company                     Company?  @relation(fields: [companyId], references: [id])
+  
+  // One-to-One
+  address                     Address?
+  
+  // Many-to-Many via mapping table
+  tags                        LeadTagMapping[]
+}
+
+model Company {
+  id                          Int       @id @default(autoincrement())
+  name                        String    @unique
+  leads                       Lead[]
+}
+
+model Address {
+  id                          Int       @id @default(autoincrement())
+  city                        String?
+  state                       String?
+  country                     String?
+  leadId                      Int       @unique
+  lead                        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model Tag {
+  id                          Int       @id @default(autoincrement())
+  name                        String    @unique
+  leads                       LeadTagMapping[]
+}
+
+model LeadTagMapping {
+  id                          Int       @id @default(autoincrement())
+  leadId                      Int
+  tagId                       Int
+  lead                        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tag                         Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  
+  @@unique([leadId, tagId])
+}

@@ -1,0 +1,20 @@
+# Node
+node_modules/
+dist/
+
+# Env
+.env
+.env.local
+
+# Database
+dev.db
+*.db
+
+# Next.js
+.next/
+out/
+build/
+
+# Misc
+.DS_Store
+uploads/
